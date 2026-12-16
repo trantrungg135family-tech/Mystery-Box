@@ -44,8 +44,8 @@ body.quake .modal,body.quake .board-panel,body.quake .scoreboard{animation:quake
 
 /* ---------- Buttons ---------- */
 .primary-btn{border:0;border-radius:14px;background:linear-gradient(180deg,#2aa8f0,#0867a6);color:#fff;font-weight:900;letter-spacing:.05em;padding:16px 26px;box-shadow:0 7px 0 #054470,0 12px 22px rgba(0,0,0,.3);transition:transform .14s,filter .14s,box-shadow .14s;position:relative;overflow:hidden}
-.primary-btn::after,.decision-btn::after,.open-btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .5s}
-.primary-btn:hover::after,.decision-btn:hover::after,.open-btn:hover::after{left:120%}
+.primary-btn::after,.decision-btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .5s}
+.primary-btn:hover::after,.decision-btn:hover::after{left:120%}
 .primary-btn:hover{filter:brightness(1.12);transform:translateY(-2px)}
 .primary-btn:active{transform:translateY(5px);box-shadow:0 2px 0 #054470,0 4px 10px rgba(0,0,0,.3)}
 .primary-btn.gold{background:linear-gradient(180deg,#ffe27a,#f0a91c);color:#3a2300;box-shadow:0 7px 0 #a76a07,0 12px 22px rgba(0,0,0,.3)}
@@ -217,7 +217,7 @@ body.quake .modal,body.quake .board-panel,body.quake .scoreboard{animation:quake
 .gift-stage.opened .light-beam{animation:beamUp 1.4s ease-out forwards}
 @keyframes beamUp{0%{opacity:0;transform:scaleY(.2)}20%{opacity:1;transform:scaleY(1.05)}100%{opacity:.35;transform:scaleY(1)}}
 .gift-shadow{position:absolute;left:50%;bottom:calc(var(--g)*.12);width:calc(var(--g)*1.5);height:calc(var(--g)*.26);margin-left:calc(var(--g)*-.75);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.65),transparent 70%)}
-.gift-shake{position:absolute;left:50%;bottom:calc(var(--g)*.25);width:var(--g);height:var(--g);margin-left:calc(var(--g)*-.5);perspective:900px;cursor:pointer}
+.gift-shake{position:absolute;left:50%;bottom:calc(var(--g)*.25);width:var(--g);height:var(--g);margin-left:calc(var(--g)*-.5);perspective:900px}
 .gift-shake.s1{--a:1.6;animation:shake .16s linear infinite}
 .gift-shake.s2{--a:3.6;animation:shake .11s linear infinite}
 .gift-shake.s3{--a:7;animation:shake .07s linear infinite}
@@ -291,10 +291,6 @@ body.quake .modal,body.quake .board-panel,body.quake .scoreboard{animation:quake
 .decision-btn.give{background:linear-gradient(180deg,#ff7a5c,#c0392b);box-shadow:0 7px 0 #7a1d14,0 12px 22px rgba(0,0,0,.3)}
 .decision-btn.keep:active{box-shadow:0 2px 0 #0b5229}.decision-btn.give:active{box-shadow:0 2px 0 #7a1d14}
 .decision-btn small{display:block;font-size:11px;font-weight:800;opacity:.92;margin-top:5px;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.open-btn{border:0;border-radius:18px;padding:17px 34px;font-family:Impact,'Arial Black',sans-serif;font-size:clamp(22px,3vw,30px);letter-spacing:.06em;color:#3a2300;background:linear-gradient(180deg,#ffe27a,#f0a91c);box-shadow:0 8px 0 #a76a07,0 14px 26px rgba(0,0,0,.35);position:relative;overflow:hidden;animation:pulseBtn 1.6s ease-in-out infinite;transition:transform .12s}
-.open-btn:hover{transform:translateY(-3px) scale(1.03)}
-.open-btn:active{transform:translateY(6px);box-shadow:0 2px 0 #a76a07}
-.open-btn:disabled{opacity:.5;animation:none;cursor:default}
 .owner-pill{--tc:var(--t1);display:inline-flex;align-items:center;gap:9px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border-radius:99px;padding:7px 15px;font-size:13px;font-weight:900;letter-spacing:.04em;margin:6px auto 2px;max-width:100%}
 .owner-pill.t1{--tc:var(--t2)}
 .owner-pill.pop{animation:modalPop .45s cubic-bezier(.2,1.6,.4,1)}
@@ -415,7 +411,7 @@ body.quake .modal,body.quake .board-panel,body.quake .scoreboard{animation:quake
       <li>Make two equal teams, or choose <strong>Students vs Teacher</strong>.</li>
       <li>Teams take turns choosing one unopened letter.</li>
       <li>The team whose turn it is decides to <strong>KEEP THE BOX</strong> or <strong>GIVE THE BOX</strong> to the other side.</li>
-      <li>Press <strong>OPEN THE BOX</strong> to reveal the points. The points go to the side that owns the box.</li>
+      <li>The box opens right away and reveals the points. The points go to the side that owns the box.</li>
       <li>Each letter can be opened only once. Turns alternate after every box.</li>
       <li>The side with the highest score after all 26 boxes wins. <strong>END GAME</strong> stops early and uses the current scores.</li>
     </ol>
@@ -471,43 +467,77 @@ function isBalancedOrder(a){
 }
 function sumValues(a){return a.reduce((total,value)=>total+value,0);}
 function positiveCount(a){return a.filter(value=>value>0).length;}
-function makeBalancedOrder(pool,attempts=1600){
-  for(let attempt=0;attempt<attempts;attempt++){
-    const candidate=shuffleArray(pool);
-    if(isBalancedOrder(candidate))return candidate;
-  }
-  return null;
-}
 function coinFlip(){
   const coin=new Uint32Array(1);
   if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(coin);
   else coin[0]=Math.floor(Math.random()*2);
   return (coin[0]&1)===1;
 }
-// Pre-verified fallback orders (both pass isBalancedOrder, 6 positive / 7 negative, total -200).
-const FALLBACK_ORDERS=[[-30,-300,30,50,-200,300,-100,50,200,-50,-100,50,-100],[20,-100,1000,-1,-100,100,-20,50,1,-1000,50,-100,-100]];
-function makeFairDecks(){
-  // The original 26 values are kept unchanged. They are split into two 13-box pools:
-  // each team gets 6 positive and 7 negative values with the same total (-200).
-  // Pools are shuffled independently and randomly assigned to the teams. No live score
-  // is inspected and no team receives a catch-up bonus or a different rule.
-  for(let attempt=0;attempt<40000;attempt++){
-    const mixed=shuffleArray(ASSETS.points);
-    const first=mixed.slice(0,13),second=mixed.slice(13);
-    if(sumValues(first)!==-200 || sumValues(second)!==-200)continue;
-    if(positiveCount(first)!==6 || positiveCount(second)!==6)continue;
-    const firstOrder=makeBalancedOrder(first);
-    if(!firstOrder)continue;
-    const secondOrder=makeBalancedOrder(second);
-    if(!secondOrder)continue;
-    // Randomly swap the pools each game so Team 1 is not tied to either pool.
-    return coinFlip()?[firstOrder,secondOrder]:[secondOrder,firstOrder];
+/* "In-phase" decks: both teams draw boxes of the same sign and similar size in the same round.
+   The 26 values are sorted and grouped into 13 pairs of neighbours (-1000/-300, -200/-100,
+   -100/-100, ... 300/1000). Each pair gives one value to Deck A and one to Deck B, so on every
+   round pair both teams face a comparable box. Pairs are oriented so both decks total -200,
+   then ordered so that, if both sides simply kept their boxes, the running difference between
+   the decks never exceeds 700 and returns below 300 quickly. All of this is decided once at
+   the start of the game: live scores and KEEP/GIVE choices are never looked at. */
+const BIG_VALUE=v=>Math.abs(v)>=300;
+function makeValuePairs(points){
+  const neg=points.filter(v=>v<0).sort((a,b)=>a-b),pos=points.filter(v=>v>0).sort((a,b)=>b-a);
+  const pairs=[];
+  for(const list of [neg,pos])for(let i=0;i<list.length;i+=2)pairs.push([list[i],list[i+1]]);
+  return pairs;
+}
+function orientPairs(base){
+  for(let t=0;t<4000;t++){
+    const pairs=base.map(p=>coinFlip()?[p[1],p[0]]:[p[0],p[1]]);
+    if(sumValues(pairs.map(p=>p[0]))===sumValues(pairs.map(p=>p[1])))return pairs;
   }
-  // Fallback, used only if the randomized search fails: same balanced split, and every
-  // returned order is checked with isBalancedOrder (never an unchecked shuffle).
-  const pick=pool=>makeBalancedOrder(pool,20000)||pool.slice();
-  const a=pick(FALLBACK_ORDERS[0]),b=pick(FALLBACK_ORDERS[1]);
-  if(!isBalancedOrder(a)||!isBalancedOrder(b))return coinFlip()?[FALLBACK_ORDERS[0].slice(),FALLBACK_ORDERS[1].slice()]:[FALLBACK_ORDERS[1].slice(),FALLBACK_ORDERS[0].slice()];
+  return null;
+}
+function orderPairs(pairs,maxGap=700,maxWideSteps=2){
+  // Bounded randomized depth-first search (never an unbounded loop).
+  const n=pairs.length,used=new Array(n).fill(false),out=[];let nodes=0;
+  const dfs=(gap,wide)=>{
+    if(out.length===n)return true;
+    if(++nodes>30000)return false;
+    const k=out.length;
+    for(const i of shuffleArray([...Array(n).keys()])){
+      if(used[i])continue;
+      const p=pairs[i];let bad=false;
+      for(const d of [0,1]){
+        if(k>=2&&Math.sign(out[k-1][d])===Math.sign(p[d])&&Math.sign(out[k-2][d])===Math.sign(p[d]))bad=true;
+        if(k>=1&&BIG_VALUE(p[d])&&BIG_VALUE(out[k-1][d]))bad=true;
+      }
+      if(bad)continue;
+      const g=gap+p[0]-p[1];if(Math.abs(g)>maxGap)continue;
+      const w=wide+(Math.abs(g)>=300?1:0);if(w>maxWideSteps)continue;
+      used[i]=true;out.push(p);
+      if(dfs(g,w))return true;
+      out.pop();used[i]=false;
+    }
+    return false;
+  };
+  return dfs(0,0)?out:null;
+}
+function isValidDeckPair(a,b){
+  const all=[...a,...b].sort((x,y)=>x-y).join(),orig=[...ASSETS.points].sort((x,y)=>x-y).join();
+  return a.length===13&&b.length===13&&all===orig&&sumValues(a)===-200&&sumValues(b)===-200&&
+    positiveCount(a)===6&&positiveCount(b)===6&&isBalancedOrder(a)&&isBalancedOrder(b);
+}
+// Pre-verified fallback (in phase, passes isValidDeckPair).
+const FALLBACK_DECKS=[[-100,30,100,-100,-20,20,-30,-100,50,50,-300,-100,300],[-200,50,200,-100,-1,1,-50,-100,50,50,-1000,-100,1000]];
+function makeFairDecks(){
+  // Same rules and the same kind of draw for both sides; the two decks are randomly
+  // assigned to the teams each game.
+  const base=makeValuePairs(ASSETS.points);
+  for(let attempt=0;attempt<60;attempt++){
+    const oriented=orientPairs(base);if(!oriented)continue;
+    const ordered=orderPairs(oriented);if(!ordered)continue;
+    const a=ordered.map(p=>p[0]),b=ordered.map(p=>p[1]);
+    if(!isValidDeckPair(a,b))continue;
+    return coinFlip()?[a,b]:[b,a];
+  }
+  const [a,b]=FALLBACK_DECKS.map(d=>d.slice());
   return coinFlip()?[a,b]:[b,a];
 }
 
@@ -740,7 +770,9 @@ function updateScores(){
     clearTimeout(card._fxTimer);card._fxTimer=setTimeout(()=>card.classList.remove('hit','boost'),1200);
     const chip=document.createElement('span');chip.className='delta-chip '+(delta<0?'neg':'pos');chip.textContent=formatPoints(delta);card.appendChild(chip);setTimeout(()=>chip.remove(),1500);
     const dur=REDUCED?1:Math.min(1500,550+Math.abs(delta)*.9);const t0=performance.now();
+    const myTok=ui.scoreToken[i]+1;
     const step=now=>{
+      if(ui.scoreToken[i]!==myTok)return;
       const p=Math.min(1,(now-t0)/dur);const e=1-Math.pow(1-p,3);const v=Math.round(from+delta*e);
       if(el.textContent!==v.toLocaleString('en-US')){el.textContent=v.toLocaleString('en-US');if(p<1)SFX.tick();}
       el.classList.toggle('neg',v<0);ui.shown[i]=v;
@@ -749,7 +781,7 @@ function updateScores(){
     ui.scoreAnim[i]=requestAnimationFrame(step);
     // Safety net: if animation frames are throttled (hidden window), still land on the exact score.
     const tok=++ui.scoreToken[i];
-    setTimeout(()=>{if(ui.scoreToken[i]!==tok)return;cancelAnimationFrame(ui.scoreAnim[i]);ui.shown[i]=to;el.textContent=to.toLocaleString('en-US');el.classList.toggle('neg',to<0);},dur+120);
+    setTimeout(()=>{if(ui.scoreToken[i]!==tok)return;ui.scoreToken[i]++;cancelAnimationFrame(ui.scoreAnim[i]);ui.shown[i]=to;el.textContent=to.toLocaleString('en-US');el.classList.toggle('neg',to<0);},dur+120);
   });
 }
 function updateToolbar(){
@@ -816,17 +848,15 @@ function setOwner(owner){
   p.owner=owner;p.stage='open';
   if(owner===p.selector)SFX.keep();else SFX.give();
   renderOpenBox();updateToolbar();
+  revealPoints(); // no extra OPEN button: the box starts opening right after KEEP/GIVE
 }
 function renderOpenBox(){
   const p=state.pending,owner=escapeHtml(state.names[p.owner]);
   $('ownerSlot').innerHTML=`<div class="owner-pill t${p.owner} pop"><i class="owner-dot"></i>${owner} will receive the points</div>`;
   const kicker=$('actionModal').querySelector('.modal-kicker');if(kicker)kicker.textContent=`Letter ${p.letter} is locked in · ${p.owner===p.selector?'Kept':'Given away'}`;
   const sc=$('stageControls');
-  sc.innerHTML=`<div class="suspense-text" id="suspenseText">No question. Just luck!</div><div class="modal-actions"><button class="open-btn" id="openBoxBtn">OPEN THE BOX</button></div>`;
+  sc.innerHTML=`<div class="suspense-text" id="suspenseText"></div>`;
   restartAnim(sc,'fade-swap');
-  $('openBoxBtn').addEventListener('click',revealPoints);
-  $('giftShake').addEventListener('click',revealPoints);
-  $('openBoxBtn').focus({preventScroll:true});
 }
 function revealPoints(){
   const p=state.pending;if(!p||p.stage!=='open'||ui.busy)return;
@@ -840,11 +870,11 @@ function revealPoints(){
   playOpening(points);
 }
 function playOpening(points){
-  const stage=$('giftStage'),shake=$('giftShake'),gift=$('gift'),btn=$('openBoxBtn'),txt=$('suspenseText');
+  const stage=$('giftStage'),shake=$('giftShake'),gift=$('gift'),txt=$('suspenseText');
   const sign=points>0?'pos':points<0?'neg':'zero';
-  btn.disabled=true;btn.textContent='OPENING…';txt.textContent='3…';txt.classList.add('live');
-  const T=REDUCED?{s2:1,s3:2,glow:3,open:4,value:5,done:6}:{s2:900,s3:1650,glow:2250,open:2850,value:3000,done:3900};
-  SFX.drumroll(REDUCED?.2:2.85);
+  txt.textContent='3…';txt.classList.add('live');
+  const T=REDUCED?{s2:1,s3:2,glow:3,open:4,value:5,done:6}:{s2:700,s3:1300,glow:1800,open:2300,value:2450,done:3250};
+  SFX.drumroll(REDUCED?.2:2.3);
   shake.classList.add('s1');
   later(()=>{shake.classList.replace('s1','s2');txt.textContent='2…';},T.s2);
   later(()=>{shake.classList.replace('s2','s3');txt.textContent='1…';},T.s3);
@@ -912,9 +942,10 @@ function showFinalResult(early){
 }
 function countUp(el,to){
   const dur=REDUCED?1:1200,t0=performance.now();
-  const step=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(step);};
+  let finished=false;
+  const step=now=>{if(finished)return;const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(step);};
   requestAnimationFrame(step);
-  setTimeout(()=>{el.textContent=to.toLocaleString('en-US');},dur+120);
+  setTimeout(()=>{finished=true;el.textContent=to.toLocaleString('en-US');},dur+120);
 }
 function askConfirm({icon='❓',title,text,yes='YES',no='Cancel'}){
   return new Promise(resolve=>{
